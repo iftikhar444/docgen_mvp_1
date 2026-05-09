@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocGen — AI Digital Product Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0D0D0D; --paper: #F7F4EF; --accent: #FF3D2E; --gold: #C9A84C;
+  --dark: #1A1714; --mid: #6B6560; --light: #E8E3DA; --sidebar: #FAFAF8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--light);border-radius:10px;}
+.app-shell{display:flex;height:100vh;overflow:hidden;}
+
+/* LEFT PANEL */
+.left-panel{width:360px;min-width:320px;background:var(--sidebar);border-right:1px solid var(--light);display:flex;flex-direction:column;overflow:hidden;}
+.panel-header{padding:24px 24px 18px;border-bottom:1px solid var(--light);flex-shrink:0;}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.logo-mark{width:30px;height:30px;background:var(--accent);display:flex;align-items:center;justify-content:center;}
+.logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--dark);}
+.logo-tag{font-size:11px;color:var(--mid);}
+.panel-scroll{flex:1;overflow-y:auto;padding:18px 24px 24px;}
+.form-group{margin-bottom:15px;}
+.form-label{display:block;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);margin-bottom:6px;}
+.form-input,.form-select,.form-textarea{width:100%;background:white;border:1px solid var(--light);color:var(--dark);font-family:'DM Sans',sans-serif;font-size:13px;transition:border-color .15s;outline:none;}
+.form-input,.form-select{height:36px;padding:0 11px;}
+.form-textarea{padding:9px 11px;resize:vertical;min-height:64px;line-height:1.5;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);}
+.form-input::placeholder,.form-textarea::placeholder{color:#C5BFB8;}
+.section-title{font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);margin-bottom:9px;}
+.toggles-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.toggle-item{display:flex;align-items:center;gap:7px;padding:7px 9px;background:white;border:1px solid var(--light);cursor:pointer;transition:all .15s;user-select:none;}
+.toggle-item:hover{border-color:var(--accent);}
+.toggle-item.active{border-color:var(--accent);background:#FFF0EE;}
+.toggle-check{width:15px;height:15px;border:1.5px solid var(--light);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.toggle-item.active .toggle-check{background:var(--accent);border-color:var(--accent);}
+.toggle-label{font-size:11px;color:var(--dark);line-height:1.3;}
+.api-section{margin-bottom:16px;padding:14px;background:white;border:1px solid var(--light);}
+.api-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.api-label{font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);}
+.api-badge{font-size:10px;padding:2px 7px;font-family:'DM Mono',monospace;}
+.api-hint{font-size:11px;color:var(--mid);margin-top:5px;}
+.api-link{color:var(--accent);text-decoration:none;}
+.templates-row{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap;}
+.template-btn{padding:5px 11px;font-family:'DM Mono',monospace;font-size:10px;border:1px solid var(--light);background:white;color:var(--mid);cursor:pointer;transition:all .15s;letter-spacing:.04em;}
+.template-btn:hover{border-color:var(--accent);color:var(--accent);}
+.generate-btn{width:100%;padding:13px;background:var(--accent);color:white;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:opacity .15s;display:flex;align-items:center;justify-content:center;gap:9px;}
+.generate-btn:hover:not(:disabled){opacity:.9;}
+.generate-btn:disabled{opacity:.5;cursor:not-allowed;}
+.divider-line{height:1px;background:var(--light);margin:16px 0;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+
+/* RIGHT PANEL */
+.right-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);}
+.right-header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--light);background:white;flex-shrink:0;}
+.right-header-left{display:flex;align-items:center;gap:14px;}
+.doc-status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mid);}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--light);}
+.status-dot.ready{background:#22c55e;}
+.status-dot.loading{background:var(--gold);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.export-buttons{display:flex;gap:7px;}
+.export-btn{padding:7px 14px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.05em;border:1px solid var(--light);background:white;color:var(--dark);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;text-transform:uppercase;}
+.export-btn:hover:not(:disabled){border-color:var(--dark);}
+.export-btn:disabled{opacity:.4;cursor:not-allowed;}
+.export-btn.primary{background:var(--dark);color:white;border-color:var(--dark);}
+.export-btn.primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent);}
+.preview-area{flex:1;overflow-y:auto;padding:36px;display:flex;justify-content:center;}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--mid);gap:14px;}
+.empty-icon{width:60px;height:60px;background:var(--light);display:flex;align-items:center;justify-content:center;}
+.empty-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--dark);}
+.empty-sub{font-size:13px;max-width:280px;line-height:1.6;}
+.loading-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:18px;}
+.loading-spinner{width:36px;height:36px;border:3px solid var(--light);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-family:'DM Mono',monospace;font-size:12px;color:var(--mid);letter-spacing:.05em;}
+.loading-steps{display:flex;flex-direction:column;gap:7px;margin-top:6px;}
+.loading-step{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--mid);}
+.step-dot{width:5px;height:5px;border-radius:50%;background:var(--light);}
+.step-dot.done{background:#22c55e;}
+.step-dot.active{background:var(--accent);animation:pulse .8s infinite;}
+.error-banner{padding:12px 18px;background:#FEE2E2;border:1px solid #FCA5A5;color:#991B1B;font-size:13px;margin:14px 24px;display:flex;align-items:flex-start;gap:9px;}
+
+/* DOCUMENT PREVIEW */
+.doc-preview{width:720px;background:white;box-shadow:0 4px 40px rgba(0,0,0,.08);}
+.doc-cover{background:var(--dark);min-height:340px;padding:56px;position:relative;overflow:hidden;}
+.doc-cover-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.doc-cover-eyebrow::before{content:'';display:inline-block;width:20px;height:2px;background:var(--gold);}
+.doc-cover-title{font-family:'Syne',sans-serif;font-weight:800;font-size:44px;line-height:1.0;color:var(--paper);margin-bottom:14px;}
+.doc-cover-subtitle{font-family:'DM Sans',sans-serif;font-size:15px;color:rgba(247,244,239,.5);max-width:360px;line-height:1.5;margin-bottom:24px;}
+.doc-cover-tagline{display:inline-block;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:var(--accent);}
+.doc-cover-meta{margin-top:32px;padding-top:20px;border-top:1px solid rgba(247,244,239,.1);display:flex;gap:20px;font-family:'DM Mono',monospace;font-size:10px;color:rgba(247,244,239,.3);}
+.cover-grid-bg{position:absolute;top:0;right:0;width:220px;height:100%;opacity:.04;background-image:linear-gradient(rgba(247,244,239,1) 1px,transparent 1px),linear-gradient(90deg,rgba(247,244,239,1) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;}
+.doc-cover-bottom{background:var(--accent);padding:14px 56px;display:flex;justify-content:space-between;align-items:center;}
+.cover-bottom-text{font-family:'DM Mono',monospace;font-size:10px;color:white;letter-spacing:.05em;}
+.cover-badge{background:white;color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;font-size:10px;padding:4px 10px;letter-spacing:.1em;text-transform:uppercase;}
+.doc-page{border-top:1px solid var(--light);}
+.doc-page-header{display:flex;justify-content:space-between;align-items:center;padding:12px 40px;border-bottom:1px solid var(--light);background:var(--dark);}
+.doc-page-header-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;color:rgba(247,244,239,.35);text-transform:uppercase;}
+.doc-page-num{font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);}
+.doc-inner{padding:40px;}
+.doc-section-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin-bottom:6px;}
+.doc-h1{font-family:'Syne',sans-serif;font-weight:800;font-size:30px;line-height:1.1;color:var(--dark);margin-bottom:4px;}
+.doc-h2{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;color:var(--dark);margin:20px 0 7px;}
+.doc-divider{height:2px;background:var(--accent);width:40px;margin:12px 0 20px;}
+.doc-lead{font-size:14px;color:var(--mid);line-height:1.6;margin-bottom:16px;font-weight:300;}
+.doc-body{font-size:13px;color:var(--ink);line-height:1.8;margin-bottom:12px;}
+.doc-bullets{list-style:none;margin:14px 0;}
+.doc-bullets li{display:flex;gap:10px;font-size:13px;color:var(--ink);line-height:1.6;margin-bottom:7px;}
+.doc-bullets li::before{content:'→';color:var(--accent);font-weight:bold;flex-shrink:0;}
+.doc-callout{padding:16px 20px;margin:20px 0;background:#FFF8F0;border-left:4px solid var(--gold);}
+.callout-label-inner{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--gold);text-transform:uppercase;margin-bottom:5px;}
+.callout-title-inner{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--dark);margin-bottom:6px;}
+.callout-body{font-size:13px;color:var(--mid);line-height:1.6;}
+.doc-action-box{padding:16px 20px;margin:20px 0;background:#FFF0EE;border-left:4px solid var(--accent);}
+.doc-prompt-box{padding:16px 20px;margin:13px 0;background:var(--paper);border:1px solid var(--light);border-left:4px solid var(--accent);}
+.prompt-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;margin-bottom:7px;}
+.prompt-text{font-family:'DM Mono',monospace;font-size:11px;color:var(--dark);line-height:1.7;}
+.doc-fw-table{width:100%;border-collapse:collapse;margin:13px 0;font-size:12px;}
+.doc-fw-table th{background:var(--dark);color:white;padding:8px 12px;text-align:left;font-family:'Syne',sans-serif;font-weight:600;font-size:11px;}
+.doc-fw-table td{padding:8px 12px;border:1px solid var(--light);color:var(--ink);vertical-align:top;}
+.doc-fw-table tr:nth-child(odd) td{background:var(--paper);}
+.day-table{width:100%;border-collapse:collapse;font-size:12px;margin:13px 0;}
+.day-table th{background:var(--accent);color:white;padding:8px 12px;text-align:left;font-family:'Syne',sans-serif;font-weight:600;font-size:10px;letter-spacing:.05em;text-transform:uppercase;}
+.day-table td{padding:10px 12px;border:1px solid var(--light);vertical-align:top;}
+.day-table tr:nth-child(odd) td{background:var(--paper);}
+.day-num{color:var(--accent);font-weight:700;font-family:'Syne',sans-serif;}
+.day-task-name{font-weight:600;color:var(--dark);margin-bottom:2px;}
+.day-task-desc{color:var(--mid);font-size:11px;}
+.toc-list{list-style:none;}
+.toc-item{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px dotted var(--light);font-size:13px;}
+.toc-num{color:var(--accent);font-family:'DM Mono',monospace;font-size:10px;margin-right:10px;}
+.toc-page{color:var(--mid);font-family:'DM Mono',monospace;font-size:10px;}
+.tool-btn{padding:4px 9px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.05em;border:1px solid var(--light);background:white;color:var(--mid);cursor:pointer;transition:all .15s;text-transform:uppercase;margin-right:6px;margin-top:12px;}
+.tool-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(26,23,20,.65);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;}
+.modal-box{background:white;width:100%;max-width:460px;padding:28px;}
+.modal-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;color:var(--accent);margin-bottom:6px;text-transform:uppercase;}
+.modal-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:var(--dark);margin-bottom:18px;}
+.modal-actions{display:flex;gap:9px;margin-top:18px;}
+.modal-primary{flex:1;padding:11px;background:var(--dark);color:white;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;}
+.modal-cancel{padding:11px 18px;background:white;color:var(--mid);border:1px solid var(--light);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="panel-header">
+      <div class="logo">
+        <div class="logo-mark">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="white">
+            <rect x="1" y="1" width="5" height="5"/><rect x="8" y="1" width="5" height="5"/>
+            <rect x="1" y="8" width="5" height="5"/><rect x="8" y="8" width="5" height="5" opacity=".4"/>
+          </svg>
+        </div>
+        <span class="logo-name">DocGen</span>
+      </div>
+      <div class="logo-tag">AI Digital Product Creator</div>
+    </div>
+
+    <div class="panel-scroll">
+      <!-- Templates -->
+      <div style="margin-bottom:14px;">
+        <div class="section-title" style="margin-bottom:7px;">Quick Templates</div>
+        <div class="templates-row">
+          <button class="template-btn" onclick="applyTemplate('ai-ebook')">AI Ebook</button>
+          <button class="template-btn" onclick="applyTemplate('notion')">Notion Guide</button>
+          <button class="template-btn" onclick="applyTemplate('playbook')">Playbook</button>
+        </div>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <!-- API Key -->
+      <div class="api-section">
+        <div class="api-header">
+          <span class="api-label">DeepSeek API Key</span>
+          <span class="api-badge" id="key-badge" style="background:#FEE2E2;color:#991B1B;">REQUIRED</span>
+        </div>
+        <input class="form-input" type="password" id="api-key" placeholder="sk-xxxxxxxxxxxxxxxx" oninput="onApiKeyChange(this.value)">
+        <div class="api-hint">Get your key at <a class="api-link" href="https://platform.deepseek.com/api_keys" target="_blank">platform.deepseek.com</a></div>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <!-- Fields -->
+      <div class="form-group">
+        <label class="form-label">Product Title *</label>
+        <input class="form-input" id="f-title" placeholder="e.g. The AI Side Income Blueprint">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target Audience *</label>
+        <input class="form-input" id="f-audience" placeholder="e.g. Beginners who want to earn with AI">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Main Outcome / Promise *</label>
+        <textarea class="form-textarea" id="f-outcome" rows="3" placeholder="e.g. Build a $500/month AI side income in 30 days"></textarea>
+      </div>
+      <div class="two-col">
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Content Type</label>
+          <select class="form-select" id="f-type">
+            <option value="ebook">Ebook</option>
+            <option value="playbook">Playbook</option>
+            <option value="guide">Guide</option>
+            <option value="blueprint">Blueprint</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Tone</label>
+          <select class="form-select" id="f-tone">
+            <option value="persuasive">Persuasive</option>
+            <option value="professional">Professional</option>
+            <option value="casual">Casual</option>
+            <option value="motivational">Motivational</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <!-- Sections -->
+      <div style="margin-bottom:16px;">
+        <div class="section-title">Include Sections</div>
+        <div class="toggles-grid" id="toggles-grid"></div>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <!-- Generate -->
+      <button class="generate-btn" id="gen-btn" onclick="handleGenerate()" disabled>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="white"><path d="M7 1L8.8 5.5H13.5L9.9 8.5L11.2 13.5L7 11L2.8 13.5L4.1 8.5L0.5 5.5H5.2L7 1Z"/></svg>
+        Generate Document
+      </button>
+      <p id="api-hint-msg" style="font-size:11px;color:#999;text-align:center;margin-top:7px;">Add your DeepSeek API key to generate</p>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="right-header">
+      <div class="right-header-left">
+        <div class="doc-status">
+          <div class="status-dot" id="status-dot"></div>
+          <span id="status-text">No document yet</span>
+        </div>
+        <span id="doc-meta" style="font-size:10px;color:#C5BFB8;font-family:'DM Mono',monospace;display:none;"></span>
+      </div>
+      <div class="export-buttons">
+        <button class="export-btn" id="btn-pdf" disabled onclick="handleExportPdf()">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor"><path d="M5.5 7.5L2 4H4V1H7V4H9L5.5 7.5ZM1 9H10V10H1V9Z"/></svg>
+          PDF
+        </button>
+        <button class="export-btn primary" id="btn-docx" disabled onclick="handleExportDocx()">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor"><path d="M5.5 7.5L2 4H4V1H7V4H9L5.5 7.5ZM1 9H10V10H1V9Z"/></svg>
+          Export .docx
+        </button>
+      </div>
+    </div>
+
+    <div id="error-banner" style="display:none;" class="error-banner">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="#991B1B" style="flex-shrink:0;margin-top:1px;"><path d="M7 0a7 7 0 100 14A7 7 0 007 0zm-.65 3h1.3v4.5h-1.3V3zm0 5.5h1.3V10h-1.3V8.5z"/></svg>
+      <div><strong>Error:</strong> <span id="error-text"></span> <button onclick="document.getElementById('error-banner').style.display='none'" style="margin-left:8px;background:none;border:none;color:#991B1B;cursor:pointer;">✕</button></div>
+    </div>
+
+    <div class="preview-area" id="preview-area">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+            <rect x="3" y="2" width="15" height="19" rx="1" stroke="#C5BFB8" stroke-width="1.5"/>
+            <rect x="7" y="6" width="7" height="1.5" fill="#C5BFB8" rx=".5"/>
+            <rect x="7" y="10" width="9" height="1.5" fill="#C5BFB8" rx=".5"/>
+            <rect x="7" y="14" width="5" height="1.5" fill="#C5BFB8" rx=".5"/>
+            <circle cx="19" cy="19" r="5.5" fill="#F7F4EF" stroke="#C5BFB8" stroke-width="1.5"/>
+            <path d="M16.5 19h5M19 16.5v5" stroke="#C5BFB8" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="empty-title">Your document will appear here</div>
+        <div class="empty-sub">Fill in the details on the left, choose sections, and click Generate Document.</div>
+        <div style="display:flex;gap:14px;font-size:11px;color:#C5BFB8;font-family:'DM Mono',monospace;margin-top:6px;">
+          <span>→ API key</span><span>→ Fill inputs</span><span>→ Generate</span><span>→ Export</span>
+        </div>
+      </div>
+
+      <div class="loading-state" id="loading-state" style="display:none;">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loading-text">Connecting to DeepSeek AI...</div>
+        <div class="loading-steps" id="loading-steps"></div>
+      </div>
+
+      <div id="doc-preview-wrap" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- IMPROVE MODAL -->
+<div class="modal-overlay" id="improve-modal" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-label">Improve Section</div>
+    <div class="modal-title" id="modal-section-title"></div>
+    <div class="form-group" style="margin:0;">
+      <label class="form-label">Instruction (optional)</label>
+      <textarea class="form-textarea" id="modal-instruction" rows="3" placeholder="e.g. Add more specific examples, use stronger language..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-primary" id="modal-improve-btn" onclick="doImprove()">✦ Improve Writing</button>
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let state = {
+  apiKey: localStorage.getItem('docgen_key') || '',
+  document: null,
+  loading: false,
+  improvingSection: null,
+  sections: ['Introduction','Frameworks','AI Prompts','Examples','7-Day Plan','Action Steps']
+};
+
+const SECTION_OPTIONS = [
+  {id:'intro',label:'Introduction'},{id:'frameworks',label:'Frameworks'},
+  {id:'step-by-step',label:'Step-by-Step'},{id:'prompts',label:'AI Prompts'},
+  {id:'examples',label:'Examples'},{id:'tools',label:'Tools List'},
+  {id:'7-day',label:'7-Day Plan'},{id:'action',label:'Action Steps'},
+  {id:'templates',label:'Templates'},{id:'case-studies',label:'Case Studies'}
+];
+
+const TEMPLATES = {
+  'ai-ebook': {
+    title:'The AI Side Income Blueprint',
+    audience:'Beginners who want to earn money online using AI tools',
+    outcome:'Build a $500/month AI-powered side income in 30 days',
+    type:'ebook', tone:'persuasive',
+    sections:['Introduction','Frameworks','AI Prompts','Examples','Tools List','7-Day Plan','Action Steps']
+  },
+  'notion': {
+    title:'The Ultimate Notion Productivity System',
+    audience:'Entrepreneurs, freelancers and students who want to get more done',
+    outcome:'Build a complete Notion workspace that runs your entire life and business',
+    type:'guide', tone:'professional',
+    sections:['Introduction','Frameworks','Templates','Examples','Action Steps','Tools List']
+  },
+  'playbook': {
+    title:'The Digital Product Profit Playbook',
+    audience:'Content creators and solopreneurs ready to launch their first digital product',
+    outcome:'Launch a profitable digital product in 7 days and make your first $1,000',
+    type:'playbook', tone:'persuasive',
+    sections:['Introduction','Frameworks','AI Prompts','Examples','7-Day Plan','Tools List','Action Steps']
+  }
+};
+
+const LOADING_STEPS = [
+  'Connecting to DeepSeek AI...','Analyzing your inputs...',
+  'Writing chapters & frameworks...','Building prompts & examples...',
+  'Crafting 7-day plan...','Finalizing premium content...'
+];
+
+// ── INIT ──
+function init() {
+  renderToggles();
+  if (state.apiKey) {
+    document.getElementById('api-key').value = state.apiKey;
+    updateApiKeyUI(state.apiKey);
+  }
+}
+
+function renderToggles() {
+  const grid = document.getElementById('toggles-grid');
+  grid.innerHTML = SECTION_OPTIONS.map(opt => `
+    <div class="toggle-item ${state.sections.includes(opt.label) ? 'active' : ''}" onclick="toggleSection('${opt.label}')" id="toggle-${opt.id}">
+      <div class="toggle-check">
+        <svg width="9" height="7" viewBox="0 0 9 7" fill="none">
+          <path d="M1 3.5L3 5.5L8 1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="toggle-label">${opt.label}</span>
+    </div>
+  `).join('');
+}
+
+function toggleSection(label) {
+  if (state.sections.includes(label)) {
+    state.sections = state.sections.filter(s => s !== label);
+  } else {
+    state.sections.push(label);
+  }
+  renderToggles();
+}
+
+function applyTemplate(key) {
+  const t = TEMPLATES[key];
+  if (!t) return;
+  document.getElementById('f-title').value = t.title;
+  document.getElementById('f-audience').value = t.audience;
+  document.getElementById('f-outcome').value = t.outcome;
+  document.getElementById('f-type').value = t.type;
+  document.getElementById('f-tone').value = t.tone;
+  state.sections = [...t.sections];
+  renderToggles();
+}
+
+function onApiKeyChange(val) {
+  state.apiKey = val;
+  localStorage.setItem('docgen_key', val);
+  updateApiKeyUI(val);
+}
+
+function updateApiKeyUI(val) {
+  const badge = document.getElementById('key-badge');
+  const btn = document.getElementById('gen-btn');
+  const hint = document.getElementById('api-hint-msg');
+  if (val && val.length > 6) {
+    badge.style.background = '#D1FAE5'; badge.style.color = '#065F46'; badge.textContent = 'SET';
+    btn.disabled = false; hint.style.display = 'none';
+  } else {
+    badge.style.background = '#FEE2E2'; badge.style.color = '#991B1B'; badge.textContent = 'REQUIRED';
+    btn.disabled = true; hint.style.display = 'block';
+  }
+}
+
+// ── GENERATE ──
+async function handleGenerate() {
+  const title = document.getElementById('f-title').value.trim();
+  const audience = document.getElementById('f-audience').value.trim();
+  const outcome = document.getElementById('f-outcome').value.trim();
+  if (!title || !audience || !outcome) {
+    showError('Please fill in Title, Audience, and Outcome fields.');
+    return;
+  }
+
+  setLoading(true);
+  hideError();
+
+  let stepIdx = 0;
+  const stepInterval = setInterval(() => {
+    stepIdx = Math.min(stepIdx + 1, LOADING_STEPS.length - 1);
+    document.getElementById('loading-text').textContent = LOADING_STEPS[stepIdx];
+    renderLoadingSteps(stepIdx);
+  }, 3500);
+
+  try {
+    const input = {
+      title, audience, outcome,
+      contentType: document.getElementById('f-type').value,
+      tone: document.getElementById('f-tone').value,
+      sections: state.sections
+    };
+
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ input, apiKey: state.apiKey })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Generation failed');
+
+    state.document = data.document;
+    renderDocument(data.document, input);
+    setDocReady(data.document, input);
+  } catch (err) {
+    showError(err.message || 'Generation failed. Check your API key and try again.');
+    setLoading(false);
+    showEmpty();
+  } finally {
+    clearInterval(stepInterval);
+    setLoading(false);
+  }
+}
+
+function renderLoadingSteps(activeIdx) {
+  document.getElementById('loading-steps').innerHTML = LOADING_STEPS.map((s, i) => `
+    <div class="loading-step">
+      <div class="step-dot ${i < activeIdx ? 'done' : i === activeIdx ? 'active' : ''}"></div>
+      <span style="opacity:${i <= activeIdx ? 1 : 0.4}">${s}</span>
+    </div>
+  `).join('');
+}
+
+function setLoading(on) {
+  state.loading = on;
+  document.getElementById('gen-btn').disabled = on;
+  document.getElementById('empty-state').style.display = on ? 'none' : '';
+  document.getElementById('loading-state').style.display = on ? 'flex' : 'none';
+  if (on) {
+    document.getElementById('doc-preview-wrap').style.display = 'none';
+    document.getElementById('loading-text').textContent = LOADING_STEPS[0];
+    renderLoadingSteps(0);
+    document.getElementById('status-dot').className = 'status-dot loading';
+    document.getElementById('status-text').textContent = 'Generating...';
+  }
+}
+
+function showEmpty() {
+  document.getElementById('empty-state').style.display = '';
+  document.getElementById('loading-state').style.display = 'none';
+}
+
+function setDocReady(doc, input) {
+  document.getElementById('status-dot').className = 'status-dot ready';
+  document.getElementById('status-text').textContent = doc.title;
+  const meta = document.getElementById('doc-meta');
+  meta.textContent = `${doc.chapters?.length || 0} chapters · Ready to export`;
+  meta.style.display = 'block';
+  document.getElementById('btn-pdf').disabled = false;
+  document.getElementById('btn-docx').disabled = false;
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('doc-preview-wrap').style.display = 'block';
+}
+
+// ── RENDER DOCUMENT ──
+function renderDocument(doc, input) {
+  const wrap = document.getElementById('doc-preview-wrap');
+  const docTitle = doc.title || 'Untitled';
+
+  let html = `<div class="doc-preview" id="doc-root">`;
+
+  // COVER
+  html += `
+  <div class="doc-cover">
+    <div class="cover-grid-bg"></div>
+    <div class="doc-cover-eyebrow">${(input.contentType || 'Digital Product').toUpperCase()}</div>
+    <div class="doc-cover-title">${esc(doc.title)}</div>
+    <div class="doc-cover-subtitle">${esc(doc.subtitle || '')}</div>
+    ${doc.tagline ? `<div class="doc-cover-tagline">"${esc(doc.tagline)}"</div>` : ''}
+    <div class="doc-cover-meta">
+      <span>FOR: ${esc(input.audience || '')}</span>
+      <span>·</span>
+      <span>TONE: ${(input.tone || '').toUpperCase()}</span>
+    </div>
+  </div>
+  <div class="doc-cover-bottom">
+    <span class="cover-bottom-text">${esc(docTitle)}</span>
+    <span class="cover-badge">Premium Edition</span>
+  </div>`;
+
+  // TOC
+  html += `
+  <div class="doc-page">
+    <div class="doc-page-header"><span class="doc-page-header-title">${esc(docTitle)}</span><span class="doc-page-num">1</span></div>
+    <div class="doc-inner">
+      <div class="doc-section-label">Navigation</div>
+      <h1 class="doc-h1">Table of Contents</h1>
+      <div class="doc-divider"></div>
+      <ul class="toc-list">
+        <li class="toc-item"><span><span class="toc-num">00</span><span>Introduction</span></span><span class="toc-page">2</span></li>
+        ${(doc.chapters || []).map((ch,i) => `<li class="toc-item"><span><span class="toc-num">${String(ch.number||i+1).padStart(2,'0')}</span><span>${esc(ch.title)}</span></span><span class="toc-page">${i+3}</span></li>`).join('')}
+        ${doc.prompts?.length ? `<li class="toc-item"><span><span class="toc-num">—</span><span>Copy-Paste AI Prompts</span></span><span class="toc-page">${(doc.chapters?.length||0)+3}</span></li>` : ''}
+        ${doc.sevenDayPlan?.length ? `<li class="toc-item"><span><span class="toc-num">—</span><span>7-Day Launch Plan</span></span><span class="toc-page">${(doc.chapters?.length||0)+4}</span></li>` : ''}
+      </ul>
+    </div>
+  </div>`;
+
+  // INTRO
+  if (doc.introduction) {
+    html += `
+    <div class="doc-page">
+      <div class="doc-page-header"><span class="doc-page-header-title">${esc(docTitle)}</span><span class="doc-page-num">2</span></div>
+      <div class="doc-inner">
+        <div class="doc-section-label">Introduction</div>
+        <h1 class="doc-h1">${esc(doc.introduction.headline || 'Introduction')}</h1>
+        <div class="doc-divider"></div>
+        ${bodyParagraphs(doc.introduction.body)}
+        <button class="tool-btn" onclick="openImprove('Introduction', ${JSON.stringify(doc.introduction.body || '')})">✦ Improve Writing</button>
+      </div>
+    </div>`;
+  }
+
+  // CHAPTERS
+  (doc.chapters || []).forEach((ch, idx) => {
+    html += `
+    <div class="doc-page">
+      <div class="doc-page-header"><span class="doc-page-header-title">${esc(docTitle)}</span><span class="doc-page-num">${idx+3}</span></div>
+      <div class="doc-inner">
+        <div class="doc-section-label">Section ${String(ch.number||idx+1).padStart(2,'0')} — ${esc(ch.label||'')}</div>
+        <h1 class="doc-h1">${esc(ch.title)}</h1>
+        <div class="doc-divider"></div>
+        ${ch.intro ? `<p class="doc-lead">${esc(ch.intro)}</p>` : ''}
+        ${bodyParagraphs(ch.content)}
+        ${ch.bullets?.length ? `<h2 class="doc-h2">Key Takeaways</h2><ul class="doc-bullets">${ch.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+        ${ch.framework?.rows?.length ? renderFramework(ch.framework) : ''}
+        ${ch.actionStep ? actionBox(ch.actionStep) : ''}
+        <button class="tool-btn" onclick="openImprove(${JSON.stringify(ch.title)}, ${JSON.stringify(ch.content||'')})">✦ Improve Writing</button>
+        <button class="tool-btn" onclick="openImprove(${JSON.stringify(ch.title)}, ${JSON.stringify(ch.content||'')}, 'Rewrite with more specific examples and stronger tactics')">↺ Regenerate</button>
+      </div>
+    </div>`;
+  });
+
+  // PROMPTS
+  if (doc.prompts?.length) {
+    html += `
+    <div class="doc-page">
+      <div class="doc-page-header"><span class="doc-page-header-title">${esc(docTitle)}</span><span class="doc-page-num">${(doc.chapters?.length||0)+3}</span></div>
+      <div class="doc-inner">
+        <div class="doc-section-label">Resources</div>
+        <h1 class="doc-h1">Copy-Paste AI Prompts</h1>
+        <div class="doc-divider"></div>
+        <p class="doc-body">Use these prompts exactly as written. Copy, paste, and replace anything in [brackets] with your specifics.</p>
+        ${doc.prompts.map((p,i)=>`<div class="doc-prompt-box"><div class="prompt-label">Prompt ${i+1}: ${esc(p.label)}</div><div class="prompt-text">${esc(p.text)}</div></div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // 7-DAY PLAN
+  if (doc.sevenDayPlan?.length) {
+    html += `
+    <div class="doc-page">
+      <div class="doc-page-header"><span class="doc-page-header-title">${esc(docTitle)}</span><span class="doc-page-num">${(doc.chapters?.length||0)+4}</span></div>
+      <div class="doc-inner">
+        <div class="doc-section-label">Action Plan</div>
+        <h1 class="doc-h1">Your 7-Day Launch Calendar</h1>
+        <div class="doc-divider"></div>
+        <p class="doc-lead">Follow this exactly. Every step is in the right order. Do not skip ahead.</p>
+        <table class="day-table">
+          <thead><tr><th style="width:55px">Day</th><th style="width:100px">Focus</th><th>Task</th><th style="width:65px">Time</th></tr></thead>
+          <tbody>
+            ${doc.sevenDayPlan.map(d=>`<tr>
+              <td><span class="day-num">D${d.day}</span></td>
+              <td><span style="font-size:10px;font-weight:600;text-transform:uppercase;color:var(--dark)">${esc(d.label||'')}</span></td>
+              <td><div class="day-task-name">${esc(d.task)}</div><div class="day-task-desc">${esc(d.description)}</div></td>
+              <td style="color:var(--mid);font-family:'DM Mono',monospace;font-size:11px;">${esc(d.time||'')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="doc-callout" style="margin-top:16px;">
+          <div class="callout-label-inner">The Rule</div>
+          <div class="callout-title-inner">Done is infinitely better than perfect</div>
+          <p class="callout-body">A published product that needs improvement beats an unpublished perfect one every single time. Launch. Get data. Improve.</p>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // CONCLUSION
+  if (doc.conclusion) {
+    html += `
+    <div class="doc-page">
+      <div class="doc-page-header"><span class="doc-page-header-title">${esc(docTitle)}</span><span class="doc-page-num">${(doc.chapters?.length||0)+5}</span></div>
+      <div class="doc-inner">
+        <div class="doc-section-label">Final Words</div>
+        <h1 class="doc-h1">${esc(doc.conclusion.headline||'Conclusion')}</h1>
+        <div class="doc-divider"></div>
+        ${bodyParagraphs(doc.conclusion.body)}
+        ${doc.conclusion.callToAction ? actionBox(doc.conclusion.callToAction) : ''}
+      </div>
+    </div>`;
+  }
+
+  html += `</div>`;
+  wrap.innerHTML = html;
+}
+
+function esc(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function bodyParagraphs(text) {
+  if (!text) return '';
+  return (text+'').split('\n\n').filter(Boolean).map(p=>`<p class="doc-body">${esc(p.trim())}</p>`).join('');
+}
+
+function renderFramework(fw) {
+  if (!fw?.rows?.length) return '';
+  return `<h2 class="doc-h2">${esc(fw.title||'')}</h2>
+  <table class="doc-fw-table">
+    <thead><tr><th style="width:33%">Element</th><th>Description</th></tr></thead>
+    <tbody>${fw.rows.map(r=>`<tr><td><strong>${esc(r.label)}</strong></td><td>${esc(r.value)}</td></tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function actionBox(text) {
+  return `<div class="doc-action-box">
+    <div class="callout-label-inner" style="color:var(--accent)">Action Step</div>
+    <div class="callout-title-inner">Do This Now</div>
+    <p class="callout-body">${esc(text)}</p>
+  </div>`;
+}
+
+// ── IMPROVE MODAL ──
+let improveTarget = null;
+
+function openImprove(title, content, defaultInstruction='') {
+  improveTarget = { title, content };
+  document.getElementById('modal-section-title').textContent = `"${title}"`;
+  document.getElementById('modal-instruction').value = defaultInstruction;
+  document.getElementById('improve-modal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('improve-modal').style.display = 'none';
+  improveTarget = null;
+}
+
+async function doImprove() {
+  if (!improveTarget) return;
+  const instruction = document.getElementById('modal-instruction').value;
+  const btn = document.getElementById('modal-improve-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div style="width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top:2px solid white;border-radius:50%;animation:spin .7s linear infinite;"></div> Improving...';
+
+  try {
+    const res = await fetch('/api/generate/section', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        sectionTitle: improveTarget.title,
+        sectionContent: improveTarget.content,
+        instruction,
+        apiKey: state.apiKey
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+
+    // Update the document
+    if (state.document) {
+      if (improveTarget.title === 'Introduction') {
+        state.document.introduction.body = data.improved;
+      } else {
+        state.document.chapters = (state.document.chapters||[]).map(ch =>
+          ch.title === improveTarget.title ? {...ch, content: data.improved} : ch
+        );
+      }
+      const input = {
+        contentType: document.getElementById('f-type').value,
+        tone: document.getElementById('f-tone').value,
+        audience: document.getElementById('f-audience').value
+      };
+      renderDocument(state.document, input);
+    }
+    closeModal();
+  } catch (err) {
+    showError('Improvement failed: ' + err.message);
+    closeModal();
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✦ Improve Writing';
+  }
+}
+
+// ── EXPORT ──
+async function handleExportDocx() {
+  if (!state.document) return;
+  const btn = document.getElementById('btn-docx');
+  btn.disabled = true;
+  btn.textContent = 'Exporting...';
+  try {
+    const input = {
+      title: document.getElementById('f-title').value,
+      audience: document.getElementById('f-audience').value,
+      outcome: document.getElementById('f-outcome').value,
+      contentType: document.getElementById('f-type').value,
+      tone: document.getElementById('f-tone').value
+    };
+    const res = await fetch('/api/export/docx', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ document: state.document, input })
+    });
+    if (!res.ok) { const e = await res.json(); throw new Error(e.error); }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(state.document.title||'document').replace(/[^a-zA-Z0-9]/g,'_')}.docx`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    showError('DOCX export failed: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Export .docx';
+  }
+}
+
+async function handleExportPdf() {
+  if (!state.document) return;
+  window.print();
+}
+
+function showError(msg) {
+  document.getElementById('error-text').textContent = msg;
+  document.getElementById('error-banner').style.display = 'flex';
+}
+
+function hideError() {
+  document.getElementById('error-banner').style.display = 'none';
+}
+
+// ── BOOT ──
+init();
+</script>
+</body>
+</html>
